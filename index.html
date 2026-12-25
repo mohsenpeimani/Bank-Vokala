@@ -37,7 +37,7 @@ x.province=x.province||$('fp').value;if(!x.first&&!x.last)continue;
 x.id=[x.type,x.first,x.last,x.mobile||x.office||x.address].join('|');
 const old=m.get(x.id)||{};for(const k in old)x[k]=x[k]||old[k];m.set(x.id,x);tx.objectStore('l').put(x);c++}
 tx.oncomplete=()=>{load();alert(c+' رکورد ذخیره شد')}}
-const filtered=()=>all.filter(x=>(!$('fk').value||x.type===$('fk').value)&&(!$('fp').value||x.province===$('fp').value)&&Object.values(x).join(' ').includes(norm($('q').value)));
+let filtered=()=>all.filter(x=>(!$('fk').value||x.type===$('fk').value)&&(!$('fp').value||x.province===$('fp').value)&&Object.values(x).join(' ').includes(norm($('q').value)));
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function show(){const r=filtered();$('n').textContent=`(${r.length})`;$('list').innerHTML=r.slice(0,100).map(x=>`<article><b>${esc(x.first+' '+x.last)}</b> — ${esc(x.type)}<br>${esc(x.province)} ${esc(x.county)}<br>${esc(x.address)}<br><a href="tel:${esc(x.mobile)}">${esc(x.mobile)}</a> <a href="tel:${esc(x.office)}">${esc(x.office)}</a></article>`).join('')||'<p>رکوردی نیست. از بخش‌های بالا داده اضافه کنید.</p>'}
 ['fk','fp','q'].forEach(i=>$(i).oninput=show);
@@ -58,4 +58,4 @@ $('add').onclick=()=>take([Object.fromEntries(Object.keys(F).map(k=>[k,$('x_'+k)
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(filtered().map(({id,...x})=>x),null,2)],{type:'application/json'}));a.download='vokala.json';a.click()};
 $('im').onchange=async e=>{try{take(JSON.parse(await e.target.files[0].text()))}catch(x){alert('فایل JSON معتبر نیست')}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="v2.js"></script></body></html>
