@@ -1,0 +1,61 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بانک وکلا</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#123c3a">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f5;--card:#fff;--ink:#122322;--main:#123c3a;--gold:#a9781f}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1817;--card:#172524;--ink:#e6efed;--gold:#e0b25a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif}
+header{background:var(--main);color:#fff;padding:12px 16px;border-bottom:4px solid var(--gold);font-weight:700}
+main{padding:10px;max-width:640px;margin:auto}
+details,article{background:var(--card);border-radius:8px;padding:10px;margin:8px 0}
+article{border-right:4px solid var(--gold)}
+input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;margin:4px 0;padding:8px;border-radius:6px;border:1px solid #8886;background:var(--card);color:var(--ink)}
+button{background:var(--main);color:#fff}a{color:var(--gold)}summary{font-weight:700}
+</style></head><body><header>بانک اطلاعات وکلا <span id="n"></span></header><main>
+<select id="fk"><option value="">همه (کانون و مرکز)</option><option>کانون وکلا</option><option>مرکز وکلا</option></select>
+<select id="fp"></select><input id="q" placeholder="جستجوی نام، شهرستان، شماره…">
+<details><summary>جمع‌آوری از اینترنت</summary>
+<p>نوع و استان را بالا انتخاب کنید.<br>سایت‌ها: <a target="_blank" href="https://icbar.ir">کانون مرکز</a>، <a target="_blank" href="https://23055.ir">مرکز وکلا</a>، <a target="_blank" href="https://hamivakil.ir">حامی وکیل</a></p>
+<input id="w" placeholder="آدرس Worker شما" dir="ltr"><input id="u" placeholder="آدرس صفحه فهرست وکلا" dir="ltr">
+<button id="get">دریافت از آدرس</button>
+<textarea id="t" rows="5" placeholder="یا جدول/متن کپی‌شده از سایت را اینجا بچسبانید"></textarea><button id="paste">استخراج از متن</button></details>
+<details><summary>افزودن دستی</summary><div id="f"></div><button id="add">ذخیره وکیل</button></details>
+<details><summary>فایل JSON</summary><button id="ex">ساخت JSON (طبق فیلتر بالا)</button><label>ورود JSON<input type="file" id="im" accept=".json"></label></details>
+<div id="list"></div></main><script>
+const $=i=>document.getElementById(i);
+const F={first:'نام',last:'نام خانوادگی',office:'تلفن دفتر',mobile:'موبایل',address:'آدرس دفتر',province:'استان',county:'شهرستان'};
+const P='آذربایجان شرقی,آذربایجان غربی,اردبیل,اصفهان,البرز,ایلام,بوشهر,تهران,چهارمحال و بختیاری,خراسان جنوبی,خراسان رضوی,خراسان شمالی,خوزستان,زنجان,سمنان,سیستان و بلوچستان,فارس,قزوین,قم,کردستان,کرمان,کرمانشاه,کهگیلویه و بویراحمد,گلستان,گیلان,لرستان,مازندران,مرکزی,هرمزگان,همدان,یزد'.split(',');
+$('fp').innerHTML='<option value="">همه استان‌ها</option>'+P.map(p=>`<option>${p}</option>`).join('');
+$('f').innerHTML=Object.entries(F).map(([k,v])=>`<input id="x_${k}" placeholder="${v}">`).join('');
+const norm=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ \u00a0]+/g,' ').trim();
+let db,all=[];
+const o=indexedDB.open('vokala',1);o.onupgradeneeded=()=>o.result.createObjectStore('l',{keyPath:'id'});o.onsuccess=()=>{db=o.result;load()};
+function load(){const r=db.transaction('l').objectStore('l').getAll();r.onsuccess=()=>{all=r.result;show()}}
+function save(rows){const m=new Map(all.map(x=>[x.id,x])),tx=db.transaction('l','readwrite');let c=0;
+for(const raw of rows){const x={type:norm(raw.type)||$('fk').value};for(const k in F)x[k]=norm(raw[k]);
+x.province=x.province||$('fp').value;if(!x.first&&!x.last)continue;
+x.id=[x.type,x.first,x.last,x.mobile||x.office||x.address].join('|');
+const old=m.get(x.id)||{};for(const k in old)x[k]=x[k]||old[k];m.set(x.id,x);tx.objectStore('l').put(x);c++}
+tx.oncomplete=()=>{load();alert(c+' رکورد ذخیره شد')}}
+const filtered=()=>all.filter(x=>(!$('fk').value||x.type===$('fk').value)&&(!$('fp').value||x.province===$('fp').value)&&Object.values(x).join(' ').includes(norm($('q').value)));
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function show(){const r=filtered();$('n').textContent=`(${r.length})`;$('list').innerHTML=r.slice(0,100).map(x=>`<article><b>${esc(x.first+' '+x.last)}</b> — ${esc(x.type)}<br>${esc(x.province)} ${esc(x.county)}<br>${esc(x.address)}<br><a href="tel:${esc(x.mobile)}">${esc(x.mobile)}</a> <a href="tel:${esc(x.office)}">${esc(x.office)}</a></article>`).join('')||'<p>رکوردی نیست. از بخش‌های بالا داده اضافه کنید.</p>'}
+['fk','fp','q'].forEach(i=>$(i).oninput=show);
+const H=[['last',/خانوادگی/],['first',/نام(?!.*(پدر|خانوادگی))|وکیل/],['mobile',/همراه|موبایل/],['office',/تلفن/],['address',/آدرس|نشانی/],['province',/استان/],['county',/شهر/]];
+function fromGrid(g){const h=g.findIndex(r=>r.filter(c=>H.some(([,e])=>e.test(norm(c)))).length>1);if(h<0)return[];
+const cols=g[h].map(c=>(H.find(([,e])=>e.test(norm(c)))||[])[0]);
+return g.slice(h+1).map(r=>{const x={};cols.forEach((k,i)=>k&&!x[k]&&(x[k]=r[i]));return x})}
+function fromText(t){const g=fromGrid(t.split('\n').map(l=>l.split('\t')));if(g.length)return g;
+return t.split(/\n\s*\n/).map(b=>{b=norm(b);const x={};for(const l of b.split('\n')){const m=l.match(/^(.+?)\s*[:：]\s*(.+)$/);if(!m)continue;const h=H.find(([,e])=>e.test(m[1]));if(h)x[h[0]]=m[2]}
+x.mobile=x.mobile||(b.match(/09\d{9}/)||[])[0];return x})}
+function take(rows){rows.some(r=>r.first||r.last)?save(rows):alert('نام وکیل پیدا نشد؛ جدول را همراه سطر عنوان کپی کنید.')}
+$('paste').onclick=()=>take(fromText($('t').value));
+try{$('w').value=localStorage.w||''}catch(e){}
+$('get').onclick=async()=>{try{localStorage.w=$('w').value;const r=await fetch($('w').value+'?url='+encodeURIComponent($('u').value));if(!r.ok)throw Error(await r.text());
+const d=new DOMParser().parseFromString(await r.text(),'text/html');
+take([...d.querySelectorAll('table')].flatMap(t=>fromGrid([...t.rows].map(r=>[...r.cells].map(c=>c.textContent)))))}catch(e){alert('دریافت نشد: '+e.message)}};
+$('add').onclick=()=>take([Object.fromEntries(Object.keys(F).map(k=>[k,$('x_'+k).value]))]);
+$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(filtered().map(({id,...x})=>x),null,2)],{type:'application/json'}));a.download='vokala.json';a.click()};
+$('im').onchange=async e=>{try{take(JSON.parse(await e.target.files[0].text()))}catch(x){alert('فایل JSON معتبر نیست')}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
