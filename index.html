@@ -58,4 +58,4 @@ $('add').onclick=()=>take([Object.fromEntries(Object.keys(F).map(k=>[k,$('x_'+k)
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(filtered().map(({id,...x})=>x),null,2)],{type:'application/json'}));a.download='vokala.json';a.click()};
 $('im').onchange=async e=>{try{take(JSON.parse(await e.target.files[0].text()))}catch(x){alert('فایل JSON معتبر نیست')}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="v2.js"></script></body></html>
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="v2.js"></script><script src="icbar.js"></script></body></html>
